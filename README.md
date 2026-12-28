@@ -8,7 +8,7 @@ Easing the [Froala WYSIWYG HTML Editor](https://github.com/froala/wysiwyg-editor
 | SDK | Ruby | Tested on |
 | --- | --- | --- |
 | 6.0 | 3.4 and later | 3.4 and 4.0 |
-| 5.x | no minimum declared; doesn't load on 4.0 | |
+| 5.x | no minimum declared; can't load in a Rails app on 4.0 | |
 
 The SDK saves files relative to `Rails.root`, so it needs a Rails app. It's tested on Rails 8.1.
 
@@ -29,6 +29,7 @@ Resizing images needs [ImageMagick](https://imagemagick.org) on the server.
 ## Upgrading from 5.x
 
 - Ruby 3.4 or later is required. On an older Ruby, stay on 5.x.
+- Run `bundle update froala-editor-sdk`. If your Gemfile pins the SDK to 5.x, change that first.
 - MiniMagick moves from 4.x to 5.x. If your app calls MiniMagick itself, for example in a custom validation, check its [changelog](https://github.com/minimagick/minimagick/releases) for what changed.
 
 
