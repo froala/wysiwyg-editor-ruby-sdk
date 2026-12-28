@@ -1,6 +1,7 @@
 module FroalaEditorSDK
 
   require 'fileutils'
+  require 'json'
 
   # File functionality.
   class File

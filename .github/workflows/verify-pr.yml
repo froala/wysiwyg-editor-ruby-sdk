@@ -1,0 +1,41 @@
+name: Verify – Ruby SDK
+
+on:
+  pull_request:
+    branches:
+      - master
+      - 'RC-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest supported version and the current stable one.
+        ruby: ['3.4', '4.0']
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Set up Ruby ${{ matrix.ruby }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+
+      - name: Run the tests
+        run: bundle exec rake test
+
+      - name: Build the gem, install it and load it outside the repository
+        run: |
+          gem build wysiwyg-editor-ruby-sdk.gemspec --output "$RUNNER_TEMP/froala-editor-sdk.gem"
+          cd "$RUNNER_TEMP"
+          gem install --no-document froala-editor-sdk.gem
+          ruby -e 'require "froala-editor-sdk"; puts FroalaEditorSDK::Version::String'

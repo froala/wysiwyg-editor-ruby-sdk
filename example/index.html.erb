@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Froala Editor Ruby SDK example</title>
+  <% cdn = "https://cdn.jsdelivr.net/npm/froala-editor@#{Gem.loaded_specs['wysiwyg-rails'].version}" %>
+  <link rel="stylesheet" href="<%= cdn %>/css/froala_editor.pkgd.min.css">
+  <script src="<%= cdn %>/js/froala_editor.pkgd.min.js"></script>
+</head>
+<body>
+  <h2>Sample 1: images, files and videos saved to disk</h2>
+  <div id="edit"></div>
+
+  <h2>Sample 2: images resized to fit 300x300</h2>
+  <div id="edit-resize"></div>
+
+  <h2>Sample 3: square images only</h2>
+  <div id="edit-validation"></div>
+
+  <script>
+    function remove(url, src) {
+      fetch(url, { method: 'POST', body: new URLSearchParams({ src: src }) });
+    }
+
+    new FroalaEditor('#edit', {
+      imageUploadURL: '/upload_image',
+      imageManagerLoadURL: '/load_images',
+      imageManagerDeleteURL: '/delete_image',
+      fileUploadURL: '/upload_file',
+      filesManagerUploadURL: '/upload_file',
+      videoUploadURL: '/upload_video',
+      events: {
+        'image.removed': function ($img) { remove('/delete_image', $img.attr('src')); },
+        'file.unlink': function (link) { remove('/delete_file', link.getAttribute('href')); }
+      }
+    });
+
+    // Show images at the size the server saved. By default the editor makes them 300px wide,
+    // which stretches an image that is narrower than that.
+    new FroalaEditor('#edit-resize', { imageUploadURL: '/upload_image_resize', imageDefaultWidth: 0 });
+    new FroalaEditor('#edit-validation', { imageUploadURL: '/upload_image_validation' });
+  </script>
+</body>
+</html>
