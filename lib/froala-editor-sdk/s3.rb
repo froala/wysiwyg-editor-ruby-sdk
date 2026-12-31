@@ -1,3 +1,7 @@
+require 'json'
+require 'openssl'
+require 'time'
+
 module FroalaEditorSDK
 
   # Uploads files to S3/AWS
@@ -31,14 +35,14 @@ module FroalaEditorSDK
     # +key+:: Key to use for creating the digest
     # +data+:: Data to be used for creating the digest
     def self.sign(key, data)
-      OpenSSL::HMAC.digest(OpenSSL::Digest::SHA256.new, key, data.force_encoding(Encoding::UTF_8))
+      OpenSSL::HMAC.digest("SHA256", key, data)
     end
 
-    # Encodes to Base64 the policy data and replaces new lines chars.
+    # Encodes to Base64 the policy data, without line breaks.
     # Params:
     # +options+:: The configuration params that are needed to compute the signature.
     def self.policy (options = nil)
-      Base64.encode64(self.policy_data(options).to_json).gsub("\n", "")
+      [self.policy_data(options).to_json].pack('m0')
     end
 
     # Sets policy params, bucket that will be used max file size and other params.
@@ -46,7 +50,7 @@ module FroalaEditorSDK
     # +options+:: Configuration params that are needed to set the policy
     def self.policy_data (options = nil)
       {
-          expiration: 10.hours.from_now.utc.iso8601,
+          expiration: (Time.now + 10 * 60 * 60).utc.iso8601,
           conditions: [
               ["starts-with", "$key", options[:keyStart]],       # Start key/folder
               ["starts-with", "$Content-type", ""],         # Content type
@@ -73,7 +77,7 @@ module FroalaEditorSDK
     # +options+:: Configuration params to generate the AWS response.
     def self.data_hash (options = nil)
       options[:region] = 'us-east-1' if options[:region].nil? ||  options[:region] == 's3'
-      options[:'date-string'] = Time.now.strftime("%Y%m%d")
+      options[:'date-string'] = Time.now.utc.strftime("%Y%m%d")
       options[:'x-amz-algorithm'] = "AWS4-HMAC-SHA256"
       options[:'x-amz-credential'] = self.getXamzCredential(options)
       options[:'x-amz-date'] = options[:'date-string'] + "T000000Z"

@@ -1,3 +1,8 @@
 **/.DS_STORE
 **/.idea
 *.gem
+Gemfile.lock
+/pkg/
+/example/log/
+/example/public/
+/example/tmp/

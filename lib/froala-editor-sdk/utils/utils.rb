@@ -1,3 +1,5 @@
+require 'securerandom'
+
 module FroalaEditorSDK
 
   # Basic utility functionality.
